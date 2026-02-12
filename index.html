@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Artmera - Simboluri de Primăvară</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        :root { --art-red: #d62828; --art-dark: #2b2d42; --art-beige: #fdfaf6; }
+        body { font-family: 'Georgia', serif; background-color: var(--art-beige); margin: 0; padding: 20px; display: flex; justify-content: center; min-height: 100vh; }
+        
+        #app { background: white; width: 100%; max-width: 450px; padding: 30px; border-radius: 4px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); text-align: center; border: 1px solid #eee; position: relative; }
+
+        /* Meniu Limbi */
+        .lang-picker { position: absolute; top: 15px; right: 15px; display: flex; gap: 8px; }
+        .lang-btn { background: none; border: 1px solid #eee; font-size: 0.7rem; cursor: pointer; padding: 4px 8px; transition: 0.3s; }
+        .lang-btn.active { border-color: var(--art-red); color: var(--art-red); font-weight: bold; }
+
+        .header-brand { font-size: 0.7rem; letter-spacing: 4px; text-transform: uppercase; color: #bbb; margin-bottom: 30px; margin-top: 10px; }
+        .screen { display: none; animation: fadeIn 0.6s ease; }
+        .active { display: block; }
+
+        h2 { color: var(--art-red); font-style: italic; font-weight: normal; margin-bottom: 25px; line-height: 1.3; }
+        .btn { background: white; border: 1px solid var(--art-dark); color: var(--art-dark); padding: 14px; margin: 8px 0; width: 100%; cursor: pointer; font-size: 0.95rem; transition: 0.3s; text-align: left; padding-left: 20px; }
+        .btn:hover { background: var(--art-dark); color: white; padding-left: 30px; }
+
+        /* Zona Mărțișor Generat */
+        #capture-area { padding: 40px 20px; background: white; border: 1px solid #f9f9f9; border-radius: 8px; }
+        .martisor-container { position: relative; width: 200px; height: 200px; margin: 0 auto 30px; display: flex; align-items: center; justify-content: center; }
+        
+        /* Șnurul de mărțișor (Elementul constant) */
+        .snur-frame { position: absolute; width: 100%; height: 100%; border: 6px solid transparent; border-top-color: var(--art-red); border-bottom-color: #eee; border-radius: 50%; animation: rotate 20s linear infinite; }
+        .snur-frame::after { content: '∞'; position: absolute; top: -10px; left: 50%; transform: translateX(-50%); color: var(--art-red); font-size: 20px; }
+
+        .symbol-display { font-size: 5rem; z-index: 2; }
+        .symbol-svg { width: 100px; height: 100px; fill: var(--art-red); }
+
+        .watermark { font-size: 11px; color: #ccc; margin-top: 25px; letter-spacing: 2px; text-transform: uppercase; }
+        .save-btn { background: var(--art-red); color: white; border: none; padding: 16px; width: 100%; cursor: pointer; font-weight: bold; margin-top: 20px; letter-spacing: 1px; }
+
+        @keyframes rotate { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+
+<div id="app">
+    <div class="lang-picker">
+        <button class="lang-btn active" onclick="setLanguage('ro')">RO</button>
+        <button class="lang-btn" onclick="setLanguage('en')">EN</button>
+        <button class="lang-btn" onclick="setLanguage('es')">ES</button>
+    </div>
+
+    <div class="header-brand">Artmera Studio</div>
+
+    <div id="step-1" class="screen active">
+        <h2 data-key="intro_title">Atelierul de Mărțișoare Artmera</h2>
+        <p data-key="intro_desc">Fiecare simbol poartă o poveste. Descoperă care este al tău în această primăvară.</p>
+        <button class="btn" onclick="goTo(2)" data-key="start_btn">Începe călătoria</button>
+    </div>
+
+    <div id="step-2" class="screen">
+        <h2 data-key="q1_title">Ce simți că renaște în tine acum?</h2>
+        <button class="btn" onclick="record('puritate', 3)" data-key="q1_opt1">Puritatea și speranța (Ghiocel)</button>
+        <button class="btn" onclick="record('traditie', 3)" data-key="q1_opt2">Legătura cu rădăcinile (Pomul Vieții)</button>
+        <button class="btn" onclick="record('noroc', 3)" data-key="q1_opt3">Dorința de reușită (Trifoi/Coșar)</button>
+    </div>
+
+    <div id="step-3" class="screen">
+        <h2 data-key="q2_title">Alege o amintire dragă:</h2>
+        <button class="btn" onclick="record('nostalgie', 4)" data-key="q2_opt1">Florile de nu mă uita</button>
+        <button class="btn" onclick="record('bucurie', 4)" data-key="q2_opt2">Livezile de cireși înfloriți</button>
+        <button class="btn" onclick="record('protectie', 4)" data-key="q2_opt3">Iia bunicii cu motive vechi</button>
+    </div>
+
+    <div id="step-4" class="screen">
+        <h2 data-key="q3_title">Pentru ce ești recunoscător azi?</h2>
+        <button class="btn" onclick="finish('buburuza')">Micilor bucurii (Buburuză)</button>
+        <button class="btn" onclick="finish('potcoava')">Protecției primite (Potcoavă)</button>
+        <button class="btn" onclick="finish('snur')">Simplității vieții (Șnur simplu)</button>
+    </div>
+
+    <div id="step-final" class="screen">
+        <div id="capture-area">
+            <div style="font-size: 10px; color: var(--art-red); margin-bottom: 10px;" data-key="badge">MĂRȚIȘOR ARTIZANAL</div>
+            <div class="martisor-container">
+                <div class="snur-frame"></div>
+                <div id="final-symbol-wrapper" class="symbol-display">
+                    </div>
+            </div>
+            <h3 id="res-title" style="color:var(--art-dark); margin-bottom: 10px;"></h3>
+            <p id="res-text" style="font-size: 0.9rem; color: #666; font-style: italic; padding: 0 20px;"></p>
+            <div class="watermark">artmera.wordpress.com</div>
+        </div>
+        <button class="save-btn" onclick="saveImg()" data-key="save_btn">SALVEAZĂ MĂRȚIȘORUL</button>
+        <br>
+        <a href="https://artmera.wordpress.com" target="_blank" class="header-brand" style="text-decoration: none; display: block; margin-top: 20px;" data-key="visit">Revenire la Artmera</a>
+    </div>
+</div>
+
+<script>
+    const i18n = {
+        ro: {
+            intro_title: "Atelierul de Mărțișoare Artmera",
+            intro_desc: "Descoperă simbolul tău de primăvară.",
+            start_btn: "Începe călătoria",
+            q1_title: "Ce simți că renaște în tine acum?",
+            q1_opt1: "Puritatea și speranța",
+            q1_opt2: "Legătura cu rădăcinile",
+            q1_opt3: "Dorința de reușită",
+            q2_title: "Alege o amintire dragă:",
+            q2_opt1: "Florile de nu mă uita",
+            q2_opt2: "Cireșii înfloriți",
+            q2_opt3: "Iia cu motive vechi",
+            q3_title: "Pentru ce ești recunoscător?",
+            badge: "MĂRȚIȘOR ARTIZANAL",
+            save_btn: "SALVEAZĂ MĂRȚIȘORUL",
+            visit: "Revenire la Artmera",
+            // Rezultate
+            title_buburuza: "Buburuza Veselă",
+            text_buburuza: "Aduce noroc și zâmbete în cele mai mici detalii ale zilei.",
+            title_potcoava: "Potcoava Norocoasă",
+            text_potcoava: "Un scut de protecție și un magnet pentru bine în casa ta.",
+            title_snur: "Șnurul Tradițional",
+            text_snur: "Simbolul pur al unirii contrariilor, sănătate și vigoare."
+        },
+        en: {
+            intro_title: "Artmera Mărțișor Workshop",
+            intro_desc: "Discover your spring symbol.",
+            start_btn: "Start Journey",
+            q1_title: "What is reborn in you today?",
+            q1_opt1: "Purity and hope",
+            q1_opt2: "Connection to roots",
+            q1_opt3: "The drive for success",
+            q2_title: "Choose a dear memory:",
+            q2_opt1: "Forget-me-not flowers",
+            q2_opt2: "Cherry blossoms",
+            q2_opt3: "The traditional blouse (Ie)",
+            q3_title: "What are you grateful for?",
+            badge: "ARTISAN AMULET",
+            save_btn: "SAVE MĂRȚIȘOR",
+            visit: "Back to Artmera",
+            title_buburuza: "The Happy Ladybug",
+            text_buburuza: "Bringing luck and smiles in the smallest details of your day.",
+            title_potcoava: "Lucky Horseshoe",
+            text_potcoava: "A shield of protection and a magnet for goodness in your home.",
+            title_snur: "Traditional Cord",
+            text_snur: "A pure symbol of unity, health, and vitality."
+        },
+        es: {
+            intro_title: "Taller Mărțișor Artmera",
+            intro_desc: "Descubre tu símbolo primaveral.",
+            start_btn: "Empezar viaje",
+            q1_title: "¿Qué renace en ti hoy?",
+            q1_opt1: "Pureza y esperanza",
+            q1_opt2: "Conexión con las raíces",
+            q1_opt3: "Deseo de éxito",
+            q2_title: "Elige un recuerdo querido:",
+            q2_opt1: "Flores No-me-olvides",
+            q2_opt2: "Cerezos en flor",
+            q2_opt3: "La blusa tradicional (Ie)",
+            q3_title: "¿Por qué estás agradecido?",
+            badge: "AMULETO ARTESANAL",
+            save_btn: "GUARDAR MĂRȚIȘOR",
+            visit: "Volver a Artmera",
+            title_buburuza: "La Mariquita Alegre",
+            text_buburuza: "Trae suerte y sonrisas en los detalles más pequeños del día.",
+            title_potcoava: "Herradura de Suerte",
+            text_potcoava: "Un escudo de protección y un imán para lo bueno en tu hogar.",
+            title_snur: "Cordón Tradicional",
+            text_snur: "Símbolo puro de unión, salud y vitalidad."
+        }
+    };
+
+    let currentLang = 'ro';
+    let userPath = "";
+
+    function setLanguage(lang) {
+        currentLang = lang;
+        document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+        event.target.classList.add('active');
+        document.querySelectorAll('[data-key]').forEach(el => {
+            const key = el.getAttribute('data-key');
+            if (i18n[lang][key]) el.innerText = i18n[lang][key];
+        });
+    }
+
+    function goTo(step) {
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        document.getElementById('step-' + step).classList.add('active');
+    }
+
+    function record(val, nextStep) {
+        userPath += val;
+        goTo(nextStep);
+    }
+
+    function finish(type) {
+        const wrapper = document.getElementById('final-symbol-wrapper');
+        const title = document.getElementById('res-title');
+        const text = document.getElementById('res-text');
+
+        // Logică pentru simboluri (Emoji pentru simplitate, dar pot fi înlocuite cu link-uri de imagini)
+        let symbols = {
+            'buburuza': '🐞',
+            'potcoava': '🧲',
+            'snur': '🧵',
+            'ghiocel': '💮',
+            'cireș': '🌸',
+            'trifoi': '🍀'
+        };
+
+        wrapper.innerText = symbols[type] || '🌸';
+        title.innerText = i18n[currentLang]['title_' + type] || "Mărțișor Artmera";
+        text.innerText = i18n[currentLang]['text_' + type] || "O primăvară minunată!";
+        
+        goTo('final');
+    }
+
+    function saveImg() {
+        const area = document.getElementById('capture-area');
+        html2canvas(area).then(canvas => {
+            const link = document.createElement('a');
+            link.download = 'martisor-artmera.png';
+            link.href = canvas.toDataURL();
+            link.click();
+        });
+    }
+</script>
+
+</body>
+</html>
